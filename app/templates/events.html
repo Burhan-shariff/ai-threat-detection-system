@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Events</h1>
+<form method="get" class="search">
+  <input name="q" value="{{ q }}" placeholder="Search source, destination or protocol">
+  <button type="submit">Search</button>
+</form>
+{% if rows %}
+<div class="scroll"><table>
+  <tr><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th>
+      <th>Duration</th><th>Bytes</th><th>Failed logins</th><th>Conns</th></tr>
+  {% for e, f in rows %}
+  <tr><td>{{ e.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ e.source }}</td>
+      <td>{{ e.destination }}</td><td>{{ e.protocol }}</td><td>{{ f.get('duration') }}</td>
+      <td>{{ f.get('bytes_sent') }}</td><td>{{ f.get('failed_logins') }}</td>
+      <td>{{ f.get('connections') }}</td></tr>
+  {% endfor %}
+</table></div>
+<p class="muted">
+  {% if pagination.has_prev %}<a href="{{ url_for('events.events', q=q, page=pagination.prev_num) }}">&larr; Prev</a>{% endif %}
+  Page {{ pagination.page }} of {{ pagination.pages or 1 }} ({{ pagination.total }} events)
+  {% if pagination.has_next %}<a href="{{ url_for('events.events', q=q, page=pagination.next_num) }}">Next &rarr;</a>{% endif %}
+</p>
+{% else %}
+<p class="muted">No events found. <a href="{{ url_for('events.upload') }}">Import a CSV</a>.</p>
+{% endif %}
+{% endblock %}

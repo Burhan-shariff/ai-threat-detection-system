@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Import events</h1>
+<p class="muted">Upload a CSV with columns: timestamp, source, destination, protocol,
+duration, bytes_sent, failed_logins, connections. Use only data you are authorized to analyze.</p>
+<form method="post" enctype="multipart/form-data">
+  <label>CSV file <input type="file" name="file" accept=".csv" required></label>
+  <button type="submit">Upload</button>
+</form>
+
+{% if result %}
+<h2>Result</h2>
+<p><b>{{ result.accepted }}</b> rows accepted, <b>{{ result.rejected|length }}</b> rejected.</p>
+{% if result.rejected %}
+<div class="scroll"><table>
+  <tr><th>Line</th><th>Reason</th></tr>
+  {% for line, reason in result.rejected[:50] %}<tr><td>{{ line }}</td><td>{{ reason }}</td></tr>{% endfor %}
+</table></div>
+{% if result.rejected|length > 50 %}<p class="muted">Showing first 50 rejected rows.</p>{% endif %}
+{% endif %}
+<p><a href="{{ url_for('events.events') }}">View events</a></p>
+{% endif %}
+{% endblock %}

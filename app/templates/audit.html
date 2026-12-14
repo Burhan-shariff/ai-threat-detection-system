@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Audit log</h1>
+<p class="muted">The last 100 analyst actions.</p>
+{% if rows %}
+<div class="scroll"><table>
+  <tr><th>Time (UTC)</th><th>Analyst</th><th>Alert</th><th>Action</th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ names.get(r.user_id, '?') }}</td>
+      <td>{% if r.alert_id %}<a href="{{ url_for('alerts.alert_detail', alert_id=r.alert_id) }}">#{{ r.alert_id }}</a>{% endif %}</td>
+      <td>{{ r.action }}</td></tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="muted">Nothing recorded yet. Change an alert's status or add a note.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('alerts.alerts') }}">&larr; All alerts</a></p>
+<h1>Alert #{{ alert.id }}: {{ alert.category }}</h1>
+<p><span class="sev-{{ alert.severity }}">{{ alert.severity }}</span> severity &middot; status: <b>{{ alert.status }}</b></p>
+
+<h2>Why it was flagged</h2>
+<p>{{ alert.reason }}</p>
+<p class="muted">Model score: {{ '%.2f'|format(alert.model_score) if alert.model_score is not none else 'not available' }}
+(vote share of the trained forest, not a calibrated probability). Alerts are leads for review, not proof of an attack.</p>
+
+<h2>Event</h2>
+<div class="scroll"><table>
+  <tr><th>Time</th><td>{{ alert.event.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td></tr>
+  <tr><th>Source</th><td>{{ alert.event.source }}</td></tr>
+  <tr><th>Destination</th><td>{{ alert.event.destination }}</td></tr>
+  <tr><th>Protocol</th><td>{{ alert.event.protocol }}</td></tr>
+  {% for k, v in features.items() %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}
+</table></div>
+
+<h2>Analyst review</h2>
+<form method="post" action="{{ url_for('alerts.alert_update', alert_id=alert.id) }}">
+  <label>Status
+    <select name="status">
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == alert.status }}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Note
+    <textarea name="note" rows="4" maxlength="{{ note_limit }}">{{ alert.analyst_note or '' }}</textarea>
+  </label>
+  <button type="submit">Save</button>
+</form>
+
+<h2>History</h2>
+{% if history %}
+<ul>{% for h in history %}<li>{{ h.created_at.strftime('%Y-%m-%d %H:%M') }} &ndash; {{ h.action }}</li>{% endfor %}</ul>
+{% else %}<p class="muted">No analyst actions yet.</p>{% endif %}
+{% endblock %}

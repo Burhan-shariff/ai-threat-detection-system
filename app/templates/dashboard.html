@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="stats">
+  <div><b>{{ total_events }}</b> events analyzed</div>
+  <div><b>{{ total_alerts }}</b> alerts raised</div>
+  <div><b>{{ by_severity.get('high', 0) }}</b> high severity</div>
+  <div><b>{{ by_severity.get('medium', 0) }}</b> medium severity</div>
+</div>
+
+<form method="post" action="{{ url_for('alerts.detect') }}"><button type="submit">Run detection on new events</button></form>
+
+{% if total_events %}
+<div class="charts">
+  <div><h3>Alerts by severity</h3><canvas id="c-sev" height="200"></canvas></div>
+  <div><h3>Alerts by category</h3><canvas id="c-cat" height="200"></canvas></div>
+  <div><h3>Alert status</h3><canvas id="c-status" height="200"></canvas></div>
+  <div class="wide"><h3>Events and alerts over time</h3><canvas id="c-time" height="160"></canvas></div>
+</div>
+<script id="chart-data" type="application/json">{{ charts|tojson }}</script>
+<script src="{{ url_for('static', filename='js/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endif %}
+
+<h2>Recent alerts</h2>
+{% if recent %}
+<div class="scroll"><table>
+  <tr><th>Time</th><th>Category</th><th>Severity</th><th>Status</th><th>Model score</th><th>Reason</th></tr>
+  {% for a in recent %}
+  <tr><td>{{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td><a href="{{ url_for('alerts.alert_detail', alert_id=a.id) }}">{{ a.category }}</a></td>
+      <td class="sev-{{ a.severity }}">{{ a.severity }}</td><td>{{ a.status }}</td><td>{{ '%.2f'|format(a.model_score) if a.model_score is not none else '-' }}</td><td>{{ a.reason }}</td></tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<p class="muted">No alerts yet. <a href="{{ url_for('events.upload') }}">Import a CSV</a> of events to get started.</p>
+{% endif %}
+{% endblock %}

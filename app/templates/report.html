@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Summary report{% endblock %}
+{% block content %}
+<h1>Summary report</h1>
+<p class="muted">Generated {{ generated.strftime('%Y-%m-%d %H:%M') }} UTC.
+  <span class="noprint">To save as PDF, press Ctrl+P and choose "Save as PDF".
+  <a href="{{ url_for('reports.export_csv') }}">Download all alerts (CSV)</a></span></p>
+
+<div class="stats">
+  <div><b>{{ total_events }}</b> events analyzed</div>
+  <div><b>{{ total_alerts }}</b> alerts raised</div>
+  <div><b>{{ by_severity.get('high', 0) }}</b> high severity</div>
+  <div><b>{{ by_status.get('resolved', 0) }}</b> resolved</div>
+</div>
+
+<h2>Alerts by category</h2>
+<table><tr><th>Category</th><th>Alerts</th></tr>
+{% for k, v in by_category.items() %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% else %}<tr><td colspan="2">None</td></tr>{% endfor %}
+</table>
+
+<h2>Alerts by status</h2>
+<table><tr><th>Status</th><th>Alerts</th></tr>
+{% for k, v in by_status.items() %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% else %}<tr><td colspan="2">None</td></tr>{% endfor %}
+</table>
+
+<h2>Top sources by alerts</h2>
+<table><tr><th>Source</th><th>Alerts</th></tr>
+{% for s, n in top_sources %}<tr><td>{{ s }}</td><td>{{ n }}</td></tr>{% else %}<tr><td colspan="2">None</td></tr>{% endfor %}
+</table>
+
+<h2>Highest-priority alerts</h2>
+{% if top_alerts %}
+<div class="scroll"><table><tr><th>#</th><th>Category</th><th>Status</th><th>Model score</th><th>Reason</th></tr>
+{% for a in top_alerts %}<tr><td>{{ a.id }}</td><td>{{ a.category }}</td><td>{{ a.status }}</td>
+  <td>{{ '%.2f'|format(a.model_score) if a.model_score is not none else '-' }}</td><td>{{ a.reason }}</td></tr>{% endfor %}
+</table></div>
+{% else %}<p class="muted">No high-severity alerts.</p>{% endif %}
+
+{% if evaluation %}
+<h2>Model evaluation (synthetic test set)</h2>
+<table><tr><th></th><th>Precision</th><th>Recall</th><th>F1</th></tr>
+<tr><td>Random Forest</td><td>{{ evaluation.model.precision }}</td><td>{{ evaluation.model.recall }}</td><td>{{ evaluation.model.f1 }}</td></tr>
+<tr><td>Rules only</td><td>{{ evaluation.rules_only_baseline.precision }}</td><td>{{ evaluation.rules_only_baseline.recall }}</td><td>{{ evaluation.rules_only_baseline.f1 }}</td></tr></table>
+{% endif %}
+
+<p class="muted">Limitations: alerts are leads for human review, not proof of malicious activity.
+The model was trained on synthetic data, so its scores are not calibrated probabilities.</p>
+{% endblock %}
