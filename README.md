@@ -7,10 +7,13 @@ model, and gives an analyst a workflow to review, annotate and report on alerts.
 > Detections are **leads for human review, not proof of an attack**.
 ## Screenshots
 
-![Dashboard](docs/screenshots/dashboard.png)
-![Alerts](docs/screenshots/alerts.png)
-![Alert Details](docs/screenshots/alert-details.png)
-![Report](docs/screenshots/report.png)
+![Dashboard](docs/screenshots/screenshots/dashboard.png)
+
+![Alerts](docs/screenshots/screenshots/alerts.png)
+
+![Alert Details](docs/screenshots/screenshots/alert-details.png)
+
+![Report](docs/screenshots/screenshots/report.png)
 
 
 ## Features
